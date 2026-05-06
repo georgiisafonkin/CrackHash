@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  manager:
+    build:
+      context: ./src/Manager
+      dockerfile: Manager.API/Dockerfile
+    container_name: manager
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - crackhash-network
+
+  worker1:
+    build:
+      context: ./src/Worker
+      dockerfile: Worker.API/Dockerfile
+    container_name: worker1
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ManagerUrl=http://manager:5000
+    networks:
+      - crackhash-network
+    depends_on:
+      - manager
+
+  worker2:
+    build:
+      context: ./src/Worker
+      dockerfile: Worker.API/Dockerfile
+    container_name: worker2
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ManagerUrl=http://manager:5000
+    networks:
+      - crackhash-network
+    depends_on:
+      - manager
+
+  worker3:
+    build:
+      context: ./src/Worker
+      dockerfile: Worker.API/Dockerfile
+    container_name: worker3
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ManagerUrl=http://manager:5000
+    networks:
+      - crackhash-network
+    depends_on:
+      - manager
+
+networks:
+  crackhash-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
